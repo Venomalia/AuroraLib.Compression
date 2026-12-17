@@ -11,6 +11,9 @@
 
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="CsYaz0" Version="1.0.2" />
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.10" />
+    <PackageReference Include="prs_rs.Net.Sys" Version="2.0.3" />
   </ItemGroup>
 
   <ItemGroup>

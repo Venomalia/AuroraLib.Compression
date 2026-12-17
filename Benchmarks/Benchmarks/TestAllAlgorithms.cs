@@ -12,11 +12,14 @@ using AuroraLib.Compression.Formats.WayForward;
 using AuroraLib.Compression.Interfaces;
 using AuroraLib.Core.IO;
 using BenchmarkDotNet.Attributes;
+using Benchmarks.Benchmarks.Config;
 
 namespace Benchmarks.Benchmarks
 {
+
+    [Config(typeof(CompressionBenchmarkConfig))]
     [MemoryDiagnoser]
-    public class TestAllAlgorithms
+    public class TestAllAlgorithms : ICompressionBenchmark
     {
         public const string TestFile = "Test.bmp";
         public Stream TestRawData = Stream.Null;
@@ -29,17 +32,16 @@ namespace Benchmarks.Benchmarks
         [Params(0, 15)]
         public int Quality;
 
-        [Params(1000)]
-        public int Kb;
+        private ICompressionAlgorithm Instance = null!;
 
-        public ICompressionAlgorithm Instance = null!;
+        public int RawDataLength => (int)TestRawData.Length;
 
         [GlobalSetup]
-        public void GlobalSetup()
+        public void Setup()
         {
             Instance = (ICompressionAlgorithm)Activator.CreateInstance(Algorithm)!;
             using FileStream input = new(TestFile, FileMode.Open, FileAccess.Read);
-            TestRawData = new MemoryPoolStream(input, 1024 * Kb);
+            TestRawData = new MemoryPoolStream(input);
             TestComData = Instance.Compress(TestRawData, Quality);
         }
 
@@ -51,12 +53,13 @@ namespace Benchmarks.Benchmarks
         }
 
         [Benchmark]
-        public void Compress()
+        public int Compress()
         {
             using MemoryPoolStream output = new();
             TestRawData.Position = 0;
             output.Position = 0;
             Instance.Compress(TestRawData, output, Quality);
+            return (int)output.Length;
         }
 
         [Benchmark]
